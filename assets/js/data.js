@@ -13,13 +13,13 @@ window.PLAN = (function () {
   /* ---- Timeline courses of action: SkillBridge start x length, + 60 days terminal leave ---- */
   var TIME_COAS = {
     A: { id:'A', label:'COA A', sbStart:'2028-01-03', sbDays:90,  leaveDays:60,
-         blurb:'SkillBridge 01JAN28, 90 days, then 60 days terminal leave. Earliest DOS, most runway before school.' },
+         blurb:'SkillBridge 01JAN28, 90 days, then 60 days terminal leave. Earliest EAOS, most runway before school.' },
     B: { id:'B', label:'COA B', sbStart:'2028-01-03', sbDays:120, leaveDays:60,
          blurb:'SkillBridge 01JAN28, 120 days, then 60 days terminal leave. Longest industry runway.' },
     C: { id:'C', label:'COA C', sbStart:'2028-02-01', sbDays:90,  leaveDays:60,
          blurb:'SkillBridge 01FEB28, 90 days, then 60 days terminal leave. One month more to prepare the packet.' },
     D: { id:'D', label:'COA D', sbStart:'2028-02-01', sbDays:120, leaveDays:60,
-         blurb:'SkillBridge 01FEB28, 120 days, then 60 days terminal leave. Latest DOS, tightest run into AUG28.' }
+         blurb:'SkillBridge 01FEB28, 120 days, then 60 days terminal leave. Latest EAOS, tightest run into AUG28.' }
   };
 
   var DEGREE_COAS = {
@@ -153,7 +153,7 @@ window.PLAN = (function () {
   ev({id:'ids',       t:'ID cards — DD Form 1172-2', track:'admin', kind:'task', rel:{ref:'dos',days:-21}});
   ev({id:'leave-start',t:'Terminal leave begins', track:'admin', kind:'anchor', rel:{ref:'leaveStart',days:0}});
   ev({id:'dd214',     t:'DD-214 reviewed block by block before signing', track:'admin', kind:'gate', rel:{ref:'dos',days:-2}});
-  ev({id:'dos',       t:'DATE OF SEPARATION', track:'admin', kind:'anchor', rel:{ref:'dos',days:0}});
+  ev({id:'dos',       t:'EAOS — END OF ACTIVE OBLIGATED SERVICE', track:'admin', kind:'anchor', rel:{ref:'dos',days:0}});
   ev({id:'dd214-rec', t:'DD-214 recorded with the county; VA.gov account created', track:'admin', kind:'task', rel:{ref:'dos',days:5}});
 
   /* ============ PERSONAL / HEALTH & NICoE ============ */
@@ -195,7 +195,7 @@ window.PLAN = (function () {
   ev({id:'housing',   t:'Housing decision — buy or rent near campus', track:'family', kind:'gate', fixed:'2028-04-24'});
   ev({id:'school-enrol',t:'Family school enrolment and childcare', track:'family', kind:'task', fixed:'2028-05-15'});
   ev({id:'move-exec', t:'Final move executed', track:'family', kind:'anchor', rel:{ref:'dos',days:-14}});
-  ev({id:'move-entitle',t:'Final move entitlement expires — one year from DOS', track:'family', kind:'gate', rel:{ref:'dos',days:365}});
+  ev({id:'move-entitle',t:'Final move entitlement expires — one year from EAOS', track:'family', kind:'gate', rel:{ref:'dos',days:365}});
 
   /* ============ PERSONAL / FINANCIAL RUNWAY ============ */
   ev({id:'fin-baseline',t:'Financial baseline — net worth, burn rate, runway in months', track:'finance', kind:'anchor', fixed:'2026-12-14'});

@@ -1,5 +1,5 @@
 /* ============================================================
-   Transition Ops — offline shell.
+   EAOS Calendar — offline shell.
 
    The app is four local files plus two icons. Webfonts come from
    Google and are cached opportunistically at runtime: offline
@@ -11,8 +11,8 @@
    outlive the bump — but forget to bump and phones will keep
    serving the previous version indefinitely.
    ============================================================ */
-var CACHE = "transition-ops-v1";
-var RUNTIME = "transition-ops-fonts-v1";
+var CACHE = "eaos-calendar-v1";
+var RUNTIME = "eaos-calendar-fonts-v1";
 
 var SHELL = [
   "./",

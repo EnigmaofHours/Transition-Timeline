@@ -50,9 +50,9 @@ function allEvents(){
 }
 
 /* ---------------- storage ---------------- */
-var db=null, dl=null, LS='transition-ops.v1';
+var db=null, dl=null, LS='eaos-calendar.v1', LS_OLD='transition-ops.v1';
 function snapshot(){return {time:ST.time,degree:ST.degree,prog:ST.prog,custom:ST.custom};}
-function lsRead(){try{return JSON.parse(localStorage.getItem(LS)||'null');}catch(e){return null;}}
+function lsRead(){try{return JSON.parse(localStorage.getItem(LS)||localStorage.getItem(LS_OLD)||'null');}catch(e){return null;}}
 function lsWrite(){try{localStorage.setItem(LS,JSON.stringify(snapshot()));}catch(e){}}
 var saveT=null;
 function persist(){
@@ -135,7 +135,7 @@ function conflicts(){
       text:'<b>SkillBridge begins</b> ('+dtg(sb.d)+') inside application season (through '+dtg(apps.to)+'). Round 2 deadlines and a new day job land in the same fortnight.'});
   var dos=ANCH.dos, gap=dif(dos,P.SCHOOL_START);
   if(gap<35)out.push({sev:'high',id:'dos',
-    text:'Only <b>'+gap+' days</b> between DOS ('+dtg(dos)+') and the first day of school ('+dtg(P.SCHOOL_START)+'). The household move has to fit inside that.'});
+    text:'Only <b>'+gap+' days</b> between EAOS ('+dtg(dos)+') and the first day of school ('+dtg(P.SCHOOL_START)+'). The household move has to fit inside that.'});
   var pre=byid['preseps'];
   if(pre&&pre.d<TODAY)out.push({sev:'high',id:'preseps',
     text:'<b>Pre-separation counselling</b> was due '+dtg(pre.d)+', already past. Book it now — it is a statutory gate.'});
@@ -151,7 +151,7 @@ function renderHead(){
     var x=P.TIME_COAS[k], e=ad(x.sbStart,x.sbDays-1), d=ad(ad(e,1),x.leaveDays-1);
     return '<button class="opt" data-coa-time="'+k+'" aria-pressed="'+(k===ST.time)+'">'+
       '<span>'+x.label+'</span><span class="om">SB '+dtg(x.sbStart)+' · '+x.sbDays+'d</span>'+
-      '<span class="om dosv">DOS '+dtg(d)+'</span></button>';
+      '<span class="om dosv">EAOS '+dtg(d)+'</span></button>';
   }).join('');
   $('coaTimeBlurb').textContent=c.blurb;
   $('coaDeg').innerHTML=Object.keys(P.DEGREE_COAS).map(function(k){
@@ -163,11 +163,11 @@ function renderHead(){
   var R=resolved(), all=R.length, done=R.filter(function(r){return r.st==='done';}).length,
       late=R.filter(function(r){return r.late;}).length, cf=conflicts();
   $('readout').innerHTML=[
-    ro('hi', dif(TODAY,ANCH.dos), 'days to DOS'),
-    ro('', dtg(ANCH.dos), 'date of separation'),
+    ro('hi', dif(TODAY,ANCH.dos), 'days to EAOS'),
+    ro('', dtg(ANCH.dos), 'EAOS'),
     ro('', dtg(ANCH.sbStart)+'–'+dtg(ANCH.sbEnd), 'skillbridge'),
     ro('', dtg(ANCH.leaveStart), 'terminal leave'),
-    ro('', dif(ANCH.dos,P.SCHOOL_START)+'d', 'dos → school'),
+    ro('', dif(ANCH.dos,P.SCHOOL_START)+'d', 'EAOS → school'),
     ro('', done+'/'+all, 'complete'),
     late?ro('alert',late,'past due'):'',
     cf.length?ro('alert',cf.length,'conflicts'):''
@@ -233,7 +233,82 @@ function renderCal(){
   $('months').innerHTML=html;
 }
 function monthsBetween(a,b){var x=f(a),y=f(b);return (y.getUTCFullYear()-x.getUTCFullYear())*12+(y.getUTCMonth()-x.getUTCMonth())+1;}
-function tm(iso){var n=dif(iso,ANCH.dos);return n===0?'DOS':n>0?'T-'+n:'T+'+(-n);}
+function tm(iso){var n=dif(iso,ANCH.dos);return n===0?'EAOS':n>0?'T-'+n:'T+'+(-n);}
+
+
+/* ---------------- load profile: redrawn from live state on every render ---------------- */
+var LOADW=1000, LOADH=152, LOADWK=null;
+function smooth(a){
+  var n=a.length,o=new Array(n);
+  for(var i=0;i<n;i++){var s=0,w=0;
+    for(var k=-3;k<=3;k++){var j=i+k;if(j>=0&&j<n){var t=4-Math.abs(k);s+=a[j]*t;w+=t;}}
+    o[i]=s/w;}
+  return o;
+}
+function renderLoad(){
+  var host=$('load'); if(!host)return;
+  var S=shown(), span=dif(RANGE_FROM,RANGE_TO), weeks=Math.ceil((span+1)/7), mid=LOADH/2;
+  var sm={}, up=[], dn=[], proW=new Array(weeks).fill(0), perW=new Array(weeks).fill(0);
+  P.TRACKS.forEach(function(tr){
+    if(!ST.silos[tr.silo]||!ST.tracks[tr.id])return;
+    (tr.silo==='pro'?up:dn).push(tr.id);
+    var a=new Array(weeks).fill(0);
+    S.forEach(function(r){ if(r.track!==tr.id)return;
+      var w=Math.floor(dif(RANGE_FROM,r.d)/7);
+      if(w>=0&&w<weeks){a[w]++;(tr.silo==='pro'?proW:perW)[w]++;}});
+    sm[tr.id]=smooth(a);
+  });
+  var tp=0,te=0,off=0;
+  S.forEach(function(r){ if(!ST.silos[r.silo]||!ST.tracks[r.track])return;
+    if(r.silo==='pro')tp++;else te++;
+    var w=Math.floor(dif(RANGE_FROM,r.d)/7); if(w<0||w>=weeks)off++; });
+  LOADWK={weeks:weeks,pro:proW,per:perW,tp:tp,te:te,off:off};
+  var peak=0;
+  Object.keys(sm).forEach(function(k){sm[k].forEach(function(v){if(v>peak)peak=v;});});
+  if(!peak)peak=1;
+  var SC=(LOADH/2)/(peak*2.7);
+  function x(i){return weeks<2?0:(i/(weeks-1))*LOADW;}
+  function band(keys,dir){
+    var base=new Array(weeks).fill(0), out='';
+    keys.forEach(function(tr){
+      var top=base.map(function(b,i){return b+sm[tr][i];});
+      var p='M 0 '+(mid+dir*base[0]*SC).toFixed(1);
+      for(var i=1;i<weeks;i++)p+=' L '+x(i).toFixed(1)+' '+(mid+dir*base[i]*SC).toFixed(1);
+      for(var j=weeks-1;j>=0;j--)p+=' L '+x(j).toFixed(1)+' '+(mid+dir*top[j]*SC).toFixed(1);
+      out+='<path d="'+p+' Z" class="k-'+tr+'" fill="var(--t)" opacity=".82"/>';
+      base=top;});
+    return out;
+  }
+  function at(iso){return (dif(RANGE_FROM,iso)/span)*LOADW;}
+  var g='';
+  for(var m=0;m<monthsBetween(RANGE_FROM,RANGE_TO);m+=3){
+    var fd=am(RANGE_FROM,m), xx=at(fd);
+    g+='<line x1="'+xx.toFixed(1)+'" y1="0" x2="'+xx.toFixed(1)+'" y2="'+LOADH+'" stroke="var(--rule)" stroke-width="1"/>'+
+       '<text x="'+(xx+4).toFixed(1)+'" y="'+(LOADH-4)+'" fill="var(--ink-3)" font-size="10">'+
+       MON[+fd.slice(5,7)-1]+' '+fd.slice(2,4)+'</text>';
+  }
+  var marks='';
+  if(TODAY>=RANGE_FROM&&TODAY<=RANGE_TO)
+    marks+='<line x1="'+at(TODAY).toFixed(1)+'" y1="0" x2="'+at(TODAY).toFixed(1)+'" y2="'+LOADH+'" stroke="var(--accent)" stroke-width="1.5"/>';
+  var dx=at(ANCH.dos);
+  marks+='<line x1="'+dx.toFixed(1)+'" y1="0" x2="'+dx.toFixed(1)+'" y2="'+LOADH+'" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 3"/>'+
+         '<text x="'+(dx-5).toFixed(1)+'" y="12" fill="var(--ink)" font-size="10" text-anchor="end">EAOS</text>';
+  host.innerHTML='<svg viewBox="0 0 '+LOADW+' '+LOADH+'" preserveAspectRatio="none" role="img" aria-label="Milestones per week by track">'+
+    g+band(up,-1)+band(dn,1)+
+    '<line x1="0" y1="'+mid+'" x2="'+LOADW+'" y2="'+mid+'" stroke="var(--rule-2)" stroke-width="1"/>'+
+    marks+'<line id="scrub" x1="0" y1="0" x2="0" y2="'+LOADH+'" stroke="var(--ink)" stroke-width="1.5" opacity="0"/></svg>';
+  loadReadout(null);
+}
+function loadReadout(wk){
+  var el=$('loadNow'); if(!el||!LOADWK)return;
+  if(wk==null){
+    el.innerHTML='<b>'+(LOADWK.tp+LOADWK.te)+'</b> shown · '+LOADWK.tp+' professional · '+LOADWK.te+' personal'+
+      (LOADWK.off?' · '+LOADWK.off+' beyond the chart':'');
+    return;
+  }
+  var iso=ad(RANGE_FROM,wk*7);
+  el.innerHTML='week of <b>'+dtg(iso)+'</b> · '+tm(iso)+' · '+LOADWK.pro[wk]+' pro · '+LOADWK.per[wk]+' per';
+}
 
 /* ---------------- render: backplan ---------------- */
 function renderPlan(){
@@ -401,9 +476,9 @@ function buildCsv(){
   return rows.map(function(x){return x.map(cc).join(',');}).join('\r\n');
 }
 function ics(){
-  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Transition Ops//EN','CALSCALE:GREGORIAN'];
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EAOS Calendar//EN','CALSCALE:GREGORIAN'];
   shown().forEach(function(r){
-    L.push('BEGIN:VEVENT','UID:'+r.id+'@transition-ops','DTSTART;VALUE=DATE:'+r.d.replace(/-/g,''),
+    L.push('BEGIN:VEVENT','UID:'+r.id+'@eaos-calendar','DTSTART;VALUE=DATE:'+r.d.replace(/-/g,''),
       'DTEND;VALUE=DATE:'+ad(r.end,1).replace(/-/g,''),
       'SUMMARY:'+String(r.e.t).replace(/[,;\\]/g,' '),
       'DESCRIPTION:'+(P.SILOS[r.silo].label+' / '+TRACK[r.track].label+' / '+r.e.kind+' / '+tm(r.d)).replace(/[,;\\]/g,' '),
@@ -411,9 +486,9 @@ function ics(){
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
 function buildMd(){
-  var o=['# Transition Ops','','**'+P.TIME_COAS[ST.time].label+'** · '+P.DEGREE_COAS[ST.degree].label+
+  var o=['# EAOS Calendar','','**'+P.TIME_COAS[ST.time].label+'** · '+P.DEGREE_COAS[ST.degree].label+
     '  \nSkillBridge '+dtg(ANCH.sbStart)+'–'+dtg(ANCH.sbEnd)+' · terminal leave from '+dtg(ANCH.leaveStart)+
-    ' · **DOS '+dtg(ANCH.dos)+'** · school '+dtg(P.SCHOOL_START),''];
+    ' · **EAOS '+dtg(ANCH.dos)+'** · school '+dtg(P.SCHOOL_START),''];
   var cf=conflicts();
   if(cf.length){o.push('## Conflicts','');cf.forEach(function(c){o.push('- '+c.text.replace(/<\/?b>/g,'**'));});o.push('');}
   var by={};shown().forEach(function(r){(by[mk(r.d)]=by[mk(r.d)]||[]).push(r);});
@@ -443,7 +518,7 @@ var tT=null;
 function toast(m){var el=document.querySelector('.toast');
   if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el);}
   el.textContent=m;clearTimeout(tT);tT=setTimeout(function(){el.remove();},3000);}
-function render(){recomputeAnchors();renderHead();renderChips();
+function render(){recomputeAnchors();renderHead();renderChips();renderLoad();
   if(ST.view==='cal')renderCal();else if(ST.view==='plan')renderPlan();else renderList();}
 
 function jumpTo(id){
@@ -487,14 +562,14 @@ function wire(){
       openEvent(nid);return;}
     if(ev.target.id==='scrim'||ev.target.closest('.dclose')){showDrawer(false);return;}
     if(ev.target.id==='btnAdd'){openAdd();return;}
-    if(ev.target.id==='btnCsv'){save('transition-ops.csv',buildCsv(),'Calendar CSV');return;}
-    if(ev.target.id==='btnIcs'){save('transition-ops.ics',ics(),'Calendar file');return;}
-    if(ev.target.id==='btnMd'){save('transition-ops.md',buildMd(),'Plan');return;}
+    if(ev.target.id==='btnCsv'){save('eaos-calendar.csv',buildCsv(),'Calendar CSV');return;}
+    if(ev.target.id==='btnIcs'){save('eaos-calendar.ics',ics(),'Calendar file');return;}
+    if(ev.target.id==='btnMd'){save('eaos-calendar.md',buildMd(),'Plan');return;}
     if(ev.target.id==='btnTheme'){
       var r=document.documentElement, cur=r.getAttribute('data-theme');
       var dark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
       r.setAttribute('data-theme',dark?'light':'dark');
-      try{localStorage.setItem('transition-ops.theme',dark?'light':'dark');}catch(e){}return;}
+      try{localStorage.setItem('eaos-calendar.theme',dark?'light':'dark');}catch(e){}return;}
     if(ev.target.id==='btnNow'){var s2=$('cal-'+mk(TODAY));if(s2)s2.scrollIntoView({block:'start',behavior:'smooth'});return;}
     if(ev.target.id==='btnDos'){if(ST.view==='cal'){var s3=$('cal-'+mk(ANCH.dos));if(s3)s3.scrollIntoView({block:'start',behavior:'smooth'});}else jumpTo('dos');return;}
   });
@@ -510,6 +585,24 @@ function wire(){
   document.addEventListener('blur',function(ev){
     if(ev.target&&ev.target.id==='dNote'&&ST.sel)setProg(ST.sel,{note:ev.target.value||null});
   },true);
+  var lh=$('load');
+  if(lh){
+    lh.addEventListener('pointermove',function(e){
+      if(!LOADWK)return;
+      var svg=lh.querySelector('svg'); if(!svg)return;
+      var rc=svg.getBoundingClientRect(); if(!rc.width)return;
+      var fr=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width));
+      var wk=Math.round(fr*(LOADWK.weeks-1));
+      var sc=svg.querySelector('#scrub');
+      if(sc){var xx=LOADWK.weeks<2?0:(wk/(LOADWK.weeks-1))*LOADW;
+        sc.setAttribute('x1',xx);sc.setAttribute('x2',xx);sc.setAttribute('opacity','.6');}
+      loadReadout(wk);
+    });
+    lh.addEventListener('pointerleave',function(){
+      var sc=lh.querySelector('#scrub'); if(sc)sc.setAttribute('opacity','0');
+      loadReadout(null);
+    });
+  }
   document.addEventListener('keydown',function(ev){
     if(ev.key==='Escape'){showDrawer(false);return;}
     if(ev.key==='Enter'&&ev.target.id==='nTitle'){ev.preventDefault();var b=$('nAdd');if(b)b.click();}
@@ -518,7 +611,7 @@ function wire(){
 
 /* ---------------- boot ---------------- */
 function boot(){
-  try{var th=localStorage.getItem('transition-ops.theme');if(th)document.documentElement.setAttribute('data-theme',th);}catch(e){}
+  try{var th=localStorage.getItem('eaos-calendar.theme');if(th)document.documentElement.setAttribute('data-theme',th);}catch(e){}
   reindex();recomputeAnchors();wire();
   applyLoaded(lsRead());
   reindex();render();

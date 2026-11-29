@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Transition Ops</title>
-<meta name="description" content="Professional and Personal milestones overlaid on one interactive calendar, backplanned from a selectable separation date.">
+<title>EAOS Calendar</title>
+<meta name="description" content="Professional and Personal milestones overlaid on one interactive calendar, backplanned from a selectable EAOS.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F6F9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0D12">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F1ED">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141311">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Transition Ops">
+<meta name="apple-mobile-web-app-title" content="EAOS Calendar">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* minimal reset — the Claude artifact runtime supplies an equivalent, so it lives here only */
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -37,7 +37,7 @@ img{max-width:100%}
       <span class="tag">01DEC26 &rarr; AUG28</span>
       <span class="tag">2 silos &middot; 8 tracks</span>
     </div>
-    <h1>Transition Ops</h1>
+    <h1>EAOS Calendar<em>.</em></h1>
     <p class="lede">Professional and Personal overlaid on one calendar. Choose a course of action and every anchored date, preparation chain and scheduling conflict moves with it.</p>
 
     <div class="coas">
@@ -54,6 +54,16 @@ img{max-width:100%}
     </div>
 
     <div class="readout" id="readout"></div>
+
+    <section class="loadwrap">
+      <div class="loadhead">
+        <span class="lab">Load profile</span>
+        <span class="loadnow" id="loadNow"></span>
+      </div>
+      <div class="load" id="load"></div>
+      <div class="loadcap">Professional load above the line, personal below; each band is one track, measured in milestones per week. It follows the courses of action and the silo and track filters, and redraws whenever you add, move or complete anything.</div>
+    </section>
+
     <div id="conflicts"></div>
   </div>
 </div>
@@ -68,7 +78,7 @@ img{max-width:100%}
     <div class="silos" id="silos"></div>
     <div class="bar-r">
       <button class="btn" id="btnNow">Now</button>
-      <button class="btn" id="btnDos">DOS</button>
+      <button class="btn" id="btnDos">EAOS</button>
       <button class="btn-pri" id="btnAdd">+ Add</button>
       <input type="search" id="q" placeholder="Filter" aria-label="Filter milestones">
       <button class="btn" id="btnTheme" aria-label="Switch light or dark">&#9680;</button>

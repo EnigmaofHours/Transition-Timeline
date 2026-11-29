@@ -1,8 +1,8 @@
-# Transition Ops
+# EAOS Calendar
 
 A single-page planner for a military-to-civilian transition, built around two overlaid silos —
 **Professional** and **Personal** — on one interactive calendar, with every date backplanned from a
-selectable separation date.
+selectable EAOS.
 
 No build step, no dependencies, no backend. It is static HTML, CSS and vanilla JavaScript.
 
@@ -10,7 +10,7 @@ No build step, no dependencies, no backend. It is static HTML, CSS and vanilla J
 
 **Two courses of action drive everything.**
 
-| Timeline COA | SkillBridge | Length | Terminal leave | DOS |
+| Timeline COA | SkillBridge | Length | Terminal leave | EAOS |
 |---|---|---|---|---|
 | A | 03JAN28 | 90 days | 60 days | 31MAY28 |
 | B | 03JAN28 | 120 days | 60 days | 30JUN28 |
@@ -31,18 +31,29 @@ every preparation chain and the conflict list.
 - **Checklist** — every milestone grouped by month, with three-state status.
 
 **Conflict detection.** The app flags anything that collides: a professional gate landing inside the
-NICoE four-week block, SkillBridge starting inside application season, too few days between DOS and
+NICoE four-week block, SkillBridge starting inside application season, too few days between EAOS and
 the first day of school, and any statutory gate already in the past.
 
 **Export.** `.ics` for any calendar app, `.csv` shaped for Google Calendar import, `.md` as a
 printable checklist.
 
-## Colour logic
+## Design
+
+An editorial treatment: Source Serif for anything you read, Inter for anything you operate,
+JetBrains Mono for anything you count. Hairline rules instead of cards and shadows. Oxblood is
+structural — it marks sections and active state and belongs to no track.
 
 The two silos are two chromatic families, so an overlay reads at a glance without labels.
-Professional is cool — blue, teal, green, slate. Personal is warm — vermilion, amber, rose, olive.
-Both themes are defined at the token level and the page follows the OS setting, with a manual
-override in the top bar.
+Professional is cool and inky — blue, teal, green, slate. Personal is warm and earthen —
+vermilion, amber, rose, olive. Both themes are defined at the token level and the page follows the
+OS setting, with a manual override in the top bar.
+
+## Load profile
+
+A diverging stacked area under the masthead: professional load above the axis, personal below, one
+band per track, measured in milestones per week and smoothed over a seven-week window. It is
+redrawn from live state on every render, so it follows the courses of action, the silo and track
+filters, and every milestone you add, move, re-date or complete. Hovering scrubs week by week.
 
 ## Layout
 
