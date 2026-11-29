@@ -47,13 +47,19 @@ override in the top bar.
 ## Layout
 
 ```
-index.html              the page (single source of truth for markup)
-assets/css/app.css      design tokens and every component
-assets/js/data.js       COAs, silos, tracks, phases, 120 milestones
-assets/js/app.js        state, date maths, conflicts, the three views, the drawer
+index.html               the page (single source of truth for markup)
+assets/css/app.css       design tokens and every component
+assets/js/data.js        COAs, silos, tracks, phases, 120 milestones
+assets/js/app.js         state, date maths, conflicts, the three views, the drawer
+sw.js                    offline shell — BUMP THE CACHE NAME when a shell file changes
+manifest.webmanifest     installable app metadata
+icon-180.png icon-512.png
 tools/build-artifact.mjs generates dist/artifact.html
-.github/workflows/pages.yml  deploy on push to main
 ```
+
+House Watch keeps everything in one `index.html`. This one splits the CSS and JS out, because the
+plan data is 120 records you will want to edit by hand. The trade is one extra step: `sw.js` lists
+every shell file, so adding a file means adding it there too.
 
 ### Editing the plan
 
@@ -84,12 +90,23 @@ database instead — `window.claude.use('db')` if it resolves, `localStorage` if
 python3 -m http.server 4173
 ```
 
-Then open `http://localhost:4173`. Opening `index.html` as a `file://` URL works too.
+Then open `http://localhost:4173`. Opening `index.html` as a `file://` URL works too, though the
+service worker is skipped there.
+
+To regenerate the Claude artifact build after editing:
+
+```bash
+node tools/build-artifact.mjs
+```
 
 ## Deploying
 
-Push to `main`. The workflow publishes the repository root to GitHub Pages.
-Enable it once under **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Same as House Watch: **Settings → Pages → Build and deployment → Source: Deploy from a branch →
+`main` / `(root)`**. Push to `main` and the site rebuilds. No Actions workflow, nothing to install.
+
+It installs to a phone home screen like House Watch does, and runs offline from the service-worker
+cache. **When you change `index.html`, the CSS or either JS file, bump `CACHE` in `sw.js`** —
+otherwise phones keep serving the previous build.
 
 ## Caveats
 
