@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Transition Ops</title>
+<meta name="description" content="Professional and Personal milestones overlaid on one interactive calendar, backplanned from a selectable separation date.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* minimal reset — the Claude artifact runtime supplies an equivalent, so it lives here only */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<!--#APP-->
+<div class="cmd">
+  <div class="wrap gut cmd-in">
+    <div class="eyebrow">
+      <span class="lab">Transition plan</span>
+      <span class="tag">01DEC26 &rarr; AUG28</span>
+      <span class="tag">2 silos &middot; 8 tracks</span>
+    </div>
+    <h1>Transition Ops</h1>
+    <p class="lede">Professional and Personal overlaid on one calendar. Choose a course of action and every anchored date, preparation chain and scheduling conflict moves with it.</p>
+
+    <div class="coas">
+      <div class="coa">
+        <span class="lab">Timeline course of action</span>
+        <div class="opts" id="coaTime"></div>
+        <div class="blurb" id="coaTimeBlurb"></div>
+      </div>
+      <div class="coa">
+        <span class="lab">Degree course of action</span>
+        <div class="opts" id="coaDeg"></div>
+        <div class="blurb" id="coaDegBlurb"></div>
+      </div>
+    </div>
+
+    <div class="readout" id="readout"></div>
+    <div id="conflicts"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="wrap gut bar-in">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button class="tab" id="tab-cal"  role="tab" aria-selected="true">Calendar</button>
+      <button class="tab" id="tab-plan" role="tab" aria-selected="false">Backplan</button>
+      <button class="tab" id="tab-list" role="tab" aria-selected="false">Checklist</button>
+    </div>
+    <div class="silos" id="silos"></div>
+    <div class="bar-r">
+      <button class="btn" id="btnNow">Now</button>
+      <button class="btn" id="btnDos">DOS</button>
+      <button class="btn-pri" id="btnAdd">+ Add</button>
+      <input type="search" id="q" placeholder="Filter" aria-label="Filter milestones">
+      <button class="btn" id="btnTheme" aria-label="Switch light or dark">&#9680;</button>
+    </div>
+  </div>
+  <div class="wrap gut"><div class="chipbar" id="chipbar"></div></div>
+</div>
+
+<div class="wrap gut">
+  <div id="banner"></div>
+  <div class="legend">
+    <i><span class="m a"></span>Key event</i>
+    <i><span class="m g"></span>Gate or deadline</i>
+    <i><span class="m t"></span>Preparation task</i>
+    <i><span class="m" style="background:var(--pro)"></span>Professional</i>
+    <i><span class="m" style="background:var(--per)"></span>Personal</i>
+    <i>Click any day, marker or row for detail</i>
+  </div>
+
+  <section id="view-cal"><div class="months" id="months"></div></section>
+  <section id="view-plan" hidden>
+    <div class="planwrap">
+      <div class="planscroll"><div class="plan" id="plan"></div></div>
+      <div class="legend"><i>Diamonds are key events, rings are gates, dots are preparation. The line behind a chain runs from the first prep task to the event it serves. Scroll sideways.</i></div>
+    </div>
+  </section>
+  <section id="view-list" hidden><div class="list" id="list"></div></section>
+
+  <footer>
+    <label class="tog"><input type="checkbox" id="hideDone"> Hide complete</label>
+    <button class="btn" id="btnIcs">Export .ics</button>
+    <button class="btn" id="btnCsv">Export .csv</button>
+    <button class="btn" id="btnMd">Export .md</button>
+    <span class="note">Dates marked <em>anchored</em> are computed from the selected course of action. Confirm every regulatory window against your branch and your transition office before acting on it.</span>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Milestone detail">
+  <div class="dhd"><h3 id="dhdTitle">Detail</h3><button class="dclose" aria-label="Close">&times;</button></div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+<!--/#APP-->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
